@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saradhi UAE • All India Kabaddi Tournament</title>
+  <style>
+    /* =========================================================
+       Sizing: everything is measured in --u so the board scales
+       like a 3:2 picture to fit any screen.
+       ========================================================= */
+    :root {
+      --u: min(1vw, 1.5svh);
+      --gold: linear-gradient(180deg, #fff6c2 0%, #ffd84a 38%, #f2a900 72%, #ffd257 100%);
+      --red: #ff2f3f;
+      --blue: #2a7dff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #040611;
+      color: #fff;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    /* =========================================================
+       Stage background: arena glow, crowd lights, court floor
+       ========================================================= */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse 55% 60% at 8% 18%, rgba(255, 70, 20, .55), transparent 70%),
+        radial-gradient(ellipse 55% 60% at 92% 18%, rgba(20, 110, 255, .55), transparent 70%),
+        radial-gradient(ellipse 70% 40% at 50% 100%, rgba(120, 40, 160, .45), transparent 75%),
+        linear-gradient(180deg, #070a18 0%, #0b0d1f 55%, #120a24 100%);
+    }
+
+    /* Crowd / floodlight dots in the top corners */
+    .lights {
+      position: absolute;
+      top: -6%;
+      width: 48%;
+      height: 55%;
+      pointer-events: none;
+      background-image: radial-gradient(circle, #fff 0 18%, rgba(255, 255, 255, .55) 30%, transparent 55%);
+      background-size: calc(var(--u) * 2.4) calc(var(--u) * 2.4);
+      opacity: .75;
+    }
+    .lights.left {
+      left: -8%;
+      transform: rotate(-24deg);
+      filter: drop-shadow(0 0 6px #ff5a1f) sepia(1) saturate(4) hue-rotate(-20deg);
+      -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 38%);
+              mask-image: linear-gradient(160deg, #000 0%, transparent 38%);
+    }
+    .lights.right {
+      right: -8%;
+      transform: rotate(24deg);
+      filter: drop-shadow(0 0 6px #2a7dff) sepia(1) saturate(5) hue-rotate(180deg);
+      -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 38%);
+              mask-image: linear-gradient(200deg, #000 0%, transparent 38%);
+    }
+
+    /* Glossy court floor with perspective lines */
+    .floor {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: 0;
+      height: 34%;
+      pointer-events: none;
+      transform: perspective(60vh) rotateX(55deg);
+      transform-origin: bottom;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 9.6%, rgba(255, 255, 255, .10) 9.6% 9.8%),
+        linear-gradient(180deg, transparent 0%, rgba(255, 40, 60, .18) 40%, rgba(40, 90, 255, .22) 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 35%);
+              mask-image: linear-gradient(180deg, transparent, #000 35%);
+    }
+
+    /* =========================================================
+       Board layout
+       ========================================================= */
+    .board {
+      position: relative;
+      z-index: 1;
+      width: calc(var(--u) * 100);
+      height: calc(var(--u) * 66.6);
+      display: grid;
+      grid-template-columns: calc(var(--u) * 35.5) calc(var(--u) * 23.5) calc(var(--u) * 35.5);
+      grid-template-rows: calc(var(--u) * 18) calc(var(--u) * 35) auto;
+      grid-template-areas:
+        "head head  head"
+        "a    timer b"
+        "foot foot  foot";
+      column-gap: calc(var(--u) * 1.2);
+      row-gap: calc(var(--u) * 1.4);
+      justify-content: center;
+      align-content: center;
+    }
+
+    /* ---------- Header ---------- */
+    .brand {
+      grid-area: head;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * 1.2);
+      padding-right: calc(var(--u) * 4);
+    }
+    .logo {
+      height: calc(var(--u) * 14.5);
+      width: auto;
+      filter: drop-shadow(0 0 calc(var(--u) * .6) rgba(255, 190, 60, .45));
+    }
+    .titles {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+    .gold {
+      background: var(--gold);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 calc(var(--u) * .25) 0 #5b2c00) drop-shadow(0 0 calc(var(--u) * .8) rgba(255, 170, 0, .45));
+    }
+    .org {
+      font: 900 calc(var(--u) * 5.4) Impact, "Arial Black", "Arial Narrow", sans-serif;
+      letter-spacing: .02em;
+    }
+    .presents {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 1);
+      margin: calc(var(--u) * .5) 0 calc(var(--u) * .3);
+      font-size: calc(var(--u) * 1.3);
+      letter-spacing: .6em;
+      font-weight: 600;
+      color: #fff;
+    }
+    .presents::before,
+    .presents::after {
+      content: "";
+      width: calc(var(--u) * 9);
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #f5b400);
+    }
+    .presents::after { background: linear-gradient(90deg, #f5b400, transparent); }
+    .event {
+      font: italic 900 calc(var(--u) * 5.2) Impact, "Arial Black", "Arial Narrow", sans-serif;
+      letter-spacing: .01em;
+      padding: 0 .2em;
+      transform: skewX(-6deg);
+    }
+    .ribbon {
+      margin-top: calc(var(--u) * .2);
+      padding: calc(var(--u) * .35) calc(var(--u) * 5) calc(var(--u) * .25);
+      font: 900 calc(var(--u) * 2.2) "Arial Black", Arial, sans-serif;
+      letter-spacing: .12em;
+      color: #1b1204;
+      background: linear-gradient(90deg, transparent 0%, #e89a00 10%, #ffd23f 50%, #e89a00 90%, transparent 100%);
+      clip-path: polygon(3% 15%, 12% 0, 92% 8%, 100% 40%, 95% 100%, 8% 92%, 0 60%);
+    }
+
+    /* ---------- Corner icons ---------- */
+    .corner {
+      position: absolute;
+      top: calc(var(--u) * 1.6);
+      right: calc(var(--u) * 1.6);
+      z-index: 5;
+      display: flex;
+      gap: calc(var(--u) * 1.2);
+    }
+    .icon-btn {
+      width: calc(var(--u) * 4);
+      height: calc(var(--u) * 4);
+      min-width: 36px;
+      min-height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: calc(var(--u) * .9);
+      background: rgba(8, 11, 22, .85);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+    }
+    .icon-btn svg { width: 58%; height: 58%; }
+    .icon-btn:hover { background: rgba(30, 38, 64, .95); }
+
+    /* =========================================================
+       Team panels
+       ========================================================= */
+    .team {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--u) * 2) calc(var(--u) * 2.2) calc(var(--u) * 2.2);
+      border-radius: calc(var(--u) * 2.4);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .team.a {
+      grid-area: a;
+      border: calc(var(--u) * .25) solid #ff4a4a;
+      background: radial-gradient(ellipse 90% 70% at 35% 15%, #b3121b 0%, #6a0509 55%, #2b0104 100%);
+      box-shadow: 0 0 calc(var(--u) * 1.6) var(--red), 0 0 calc(var(--u) * 4.5) rgba(255, 20, 40, .45), inset 0 0 calc(var(--u) * 2) rgba(255, 90, 90, .35);
+    }
+    .team.b {
+      grid-area: b;
+      border: calc(var(--u) * .25) solid #3d8bff;
+      background: radial-gradient(ellipse 90% 70% at 35% 15%, #0f3489 0%, #061a4f 55%, #020a24 100%);
+      box-shadow: 0 0 calc(var(--u) * 1.6) var(--blue), 0 0 calc(var(--u) * 4.5) rgba(20, 100, 255, .45), inset 0 0 calc(var(--u) * 2) rgba(80, 140, 255, .35);
+    }
+    /* Subtle diagonal sheen + dotted texture */
+    .team::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(120deg, transparent 55%, rgba(255, 255, 255, .06) 55% 62%, transparent 62% 66%, rgba(255, 255, 255, .04) 66% 70%, transparent 70%),
+        radial-gradient(circle, rgba(255, 255, 255, .07) 1px, transparent 1.5px) 0 0 / calc(var(--u) * 1.2) calc(var(--u) * 1.2);
+      -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 60%, transparent 95%);
+              mask-image: linear-gradient(180deg, transparent 20%, #000 60%, transparent 95%);
+    }
+
+    .team-head {
+      position: relative;
+      height: calc(var(--u) * 5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 calc(var(--u) * 5.5);
+    }
+    .name {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      font: 900 calc(var(--u) * 3.3) Arial, Helvetica, sans-serif;
+      text-shadow: 0 calc(var(--u) * .15) calc(var(--u) * .3) rgba(0, 0, 0, .6);
+    }
+    .edit {
+      position: absolute;
+      right: calc(var(--u) * 1.8);
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(var(--u) * 4);
+      height: calc(var(--u) * 4);
+      min-width: 32px;
+      min-height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: calc(var(--u) * .7);
+      color: #fff;
+    }
+    .edit svg { width: 55%; height: 55%; }
+    .a .edit { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 120, 120, .35); }
+    .b .edit { background: rgba(255, 255, 255, .10); border: 1px solid rgba(120, 170, 255, .35); }
+    .edit:hover { background: rgba(255, 255, 255, .25); }
+
+    .underline {
+      align-self: center;
+      width: calc(var(--u) * 9);
+      height: calc(var(--u) * .22);
+      margin-top: calc(var(--u) * .6);
+      border-radius: 9px;
+    }
+    .a .underline { background: linear-gradient(90deg, transparent, #ff5050 25%, #ff8a8a 50%, #ff5050 75%, transparent); box-shadow: 0 0 10px #ff2a2a; }
+    .b .underline { background: linear-gradient(90deg, transparent, #3d8bff 25%, #8fc0ff 50%, #3d8bff 75%, transparent); box-shadow: 0 0 10px #2a7dff; }
+
+    .score {
+      --score-size: calc(var(--u) * 19);
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 900 calc(var(--score-size) * var(--scale, 1)) "Arial Black", Arial, sans-serif;
+      letter-spacing: -.05em;
+      line-height: 1;
+      background: linear-gradient(180deg, #fff59a 10%, #ffe100 35%, #ffb700 80%);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 calc(var(--u) * .6) rgba(255, 190, 0, .7)) drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .1) #a34000);
+      user-select: none;
+    }
+
+    .score-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--u) * 1.6);
+      height: calc(var(--u) * 6.4);
+    }
+    .btn {
+      border: 0;
+      border-radius: calc(var(--u) * 1.2);
+      font: 800 calc(var(--u) * 3.3) Arial, Helvetica, sans-serif;
+      box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1) rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .6);
+      transition: transform .08s, filter .15s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: scale(.96); }
+
+    .a .minus { background: linear-gradient(180deg, #ffffff, #ffd6da); color: #c8101d; }
+    .a .plus  { background: linear-gradient(180deg, #ff3b4b, #b30b18); color: #fff; border: 1px solid rgba(255, 160, 160, .6); }
+    .b .minus { background: linear-gradient(180deg, #ffffff, #cfe0ff); color: #1356e8; }
+    .b .plus  { background: linear-gradient(180deg, #3a86ff, #0b46d6); color: #fff; border: 1px solid rgba(160, 200, 255, .6); }
+
+    /* =========================================================
+       Timer card
+       ========================================================= */
+    .timer-card {
+      grid-area: timer;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--u) * 1.6) calc(var(--u) * 1.1) calc(var(--u) * 1.1);
+      border-radius: calc(var(--u) * 2.2);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f5f8 70%, #e9ebf0 100%);
+      box-shadow: 0 0 calc(var(--u) * 2.2) rgba(255, 255, 255, .35), 0 calc(var(--u) * .6) calc(var(--u) * 2) rgba(0, 0, 0, .5);
+      color: #222;
+    }
+    .timer-label {
+      text-align: center;
+      font: 700 calc(var(--u) * 1.45) "Segoe UI", Arial, sans-serif;
+      letter-spacing: .02em;
+      color: #333;
+    }
+    .dial {
+      position: relative;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+    }
+    .dial svg {
+      position: absolute;
+      height: 100%;
+      aspect-ratio: 1;
+      max-width: 100%;
+    }
+    .dial line { transition: stroke .22s, opacity .22s; }
+    .timer {
+      position: relative;
+      font: 900 calc(var(--u) * 10.5) "Arial Black", Arial, sans-serif;
+      letter-spacing: -.06em;
+      color: #0a4cf3;
+      text-shadow: 0 calc(var(--u) * .3) calc(var(--u) * .4) rgba(0, 74, 218, .3);
+      user-select: none;
+    }
+    .timer.warning {
+      color: #e32118;
+      animation: pulse .65s infinite alternate;
+    }
+    @keyframes pulse { to { opacity: .65; } }
+
+    .timer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--u) * 1.3);
+      height: calc(var(--u) * 4.8);
+    }
+    .start {
+      background: linear-gradient(180deg, #25c95a, #0a8f2c);
+      color: #fff;
+      font-size: calc(var(--u) * 1.6);
+      box-shadow: 0 0 calc(var(--u) * .8) rgba(20, 200, 80, .55), inset 0 1px 0 rgba(255, 255, 255, .4);
+    }
+    .reset-timer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * .6);
+      background: linear-gradient(180deg, #ffffff, #e4e6ea);
+      color: #222;
+      font-size: calc(var(--u) * 1.6);
+      border: 1px solid #d3d6dc;
+      box-shadow: 0 calc(var(--u) * .2) calc(var(--u) * .6) rgba(0, 0, 0, .15);
+    }
+    .reset-timer svg { width: calc(var(--u) * 2); height: calc(var(--u) * 2); }
+    .die {
+      margin-top: calc(var(--u) * 1.2);
+      height: calc(var(--u) * 6.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * .8);
+      background: linear-gradient(180deg, #fff8d6, #ffe48f);
+      color: #d60f18;
+      font-size: calc(var(--u) * 2.6);
+      border: 1px solid #f3d27a;
+      box-shadow: 0 0 calc(var(--u) * .9) rgba(255, 200, 60, .5), inset 0 1px 0 #fff;
+    }
+    .die svg { width: calc(var(--u) * 2.4); height: calc(var(--u) * 3.4); }
+
+    /* =========================================================
+       Bottom reset buttons
+       ========================================================= */
+    .foot {
+      grid-area: foot;
+      display: flex;
+      justify-content: center;
+      gap: calc(var(--u) * 1.4);
+      padding-top: calc(var(--u) * 1.6);
+    }
+    .reset-scores,
+    .reset-all {
+      width: calc(var(--u) * 16.2);
+      height: calc(var(--u) * 4.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * .9);
+      color: #fff;
+      font: 700 calc(var(--u) * 1.45) "Segoe UI", Arial, sans-serif;
+      border: 2px solid #8fb0ff;
+      border-radius: calc(var(--u) * 1);
+      background: linear-gradient(#13204a, #050c22);
+      box-shadow: 0 0 calc(var(--u) * .7) #1266ff, inset 0 0 calc(var(--u) * .6) #254875;
+      white-space: nowrap;
+    }
+    .reset-all {
+      border-color: #ff9a9a;
+      background: linear-gradient(#8a0a0c, #3d0002);
+      box-shadow: 0 0 calc(var(--u) * .7) #ff1829, inset 0 0 calc(var(--u) * .6) #c90a19;
+    }
+    .reset-scores:hover { background: #1a336b; }
+    .reset-all:hover { background: #a50d12; }
+    .reset-scores svg,
+    .reset-all svg { width: calc(var(--u) * 2); height: calc(var(--u) * 2); flex: none; }
+
+    /* =========================================================
+       Dialogs and toast
+       ========================================================= */
+    .name-dialog {
+      position: fixed;
+      inset: 0;
+      background: #000c;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .name-dialog.open { display: flex; }
+    .dialog-box {
+      background: #101a2c;
+      border: 1px solid #325082;
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      width: min(420px, 100%);
+      box-shadow: 0 20px 80px #000;
+    }
+    .dialog-box h3 { margin-top: 0; }
+    .dialog-box input {
+      width: 100%;
+      font: inherit;
+      padding: 14px;
+      border: 1px solid #526485;
+      border-radius: 10px;
+      background: #060c18;
+      color: #fff;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .action-btn {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #526485;
+      background: #172641;
+      color: #fff;
+      font: 700 16px Arial;
+    }
+    .primary { background: #079527; }
+    .settings-help { line-height: 1.7; color: #c9d6ea; }
+    .settings-help label { display: flex; gap: 10px; align-items: center; }
+    .settings-help input { width: auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111d;
+      border: 1px solid #526485;
+      padding: 12px 20px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* =========================================================
+       Phone, portrait: stack the timer under the two teams
+       ========================================================= */
+    @media (max-width: 700px) and (orientation: portrait) {
+      :root { --u: 2vw; }
+      .stage { height: auto; min-height: 100svh; overflow-x: hidden; overflow-y: visible; align-items: start; }
+      .board {
+        width: 100%;
+        height: auto;
+        padding: calc(var(--u) * 8) calc(var(--u) * 3) calc(var(--u) * 4);
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas:
+          "head  head"
+          "a     b"
+          "timer timer"
+          "foot  foot";
+        column-gap: calc(var(--u) * 2.5);
+        row-gap: calc(var(--u) * 3.5);
+      }
+      .brand { padding-right: 0; gap: calc(var(--u) * 1.5); }
+      .logo { height: calc(var(--u) * 13); }
+      .titles { white-space: nowrap; }
+      .org { font-size: calc(var(--u) * 5.6); }
+      .event { font-size: calc(var(--u) * 4.4); }
+      .presents { font-size: calc(var(--u) * 1.6); }
+      .presents::before, .presents::after { width: calc(var(--u) * 5); }
+      .ribbon { font-size: calc(var(--u) * 2.4); padding-left: calc(var(--u) * 4); padding-right: calc(var(--u) * 4); }
+
+      .team { padding: calc(var(--u) * 2.2) calc(var(--u) * 2); min-height: calc(var(--u) * 42); }
+      .team-head { padding: 0 calc(var(--u) * 6) 0 0; justify-content: flex-start; height: calc(var(--u) * 6); }
+      .name { font-size: calc(var(--u) * 4.2); }
+      .edit { right: 0; width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); }
+      .score { --score-size: calc(var(--u) * 17); }
+      .score-btns { height: calc(var(--u) * 8); gap: calc(var(--u) * 2); }
+      .btn { font-size: calc(var(--u) * 4.4); }
+
+      .timer-card { padding: calc(var(--u) * 2.5) calc(var(--u) * 3) calc(var(--u) * 3); }
+      .timer-label { font-size: calc(var(--u) * 2.6); }
+      .dial { height: calc(var(--u) * 34); flex: none; }
+      .timer { font-size: calc(var(--u) * 15); }
+      .timer-btns { height: calc(var(--u) * 9); gap: calc(var(--u) * 2.5); }
+      .start, .reset-timer { font-size: calc(var(--u) * 3.6); }
+      .reset-timer svg { width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); }
+      .die { height: calc(var(--u) * 10); font-size: calc(var(--u) * 4.4); margin-top: calc(var(--u) * 2.5); }
+      .die svg { width: calc(var(--u) * 3.6); height: calc(var(--u) * 5); }
+
+      .foot { padding-top: 0; gap: calc(var(--u) * 2.5); }
+      .reset-scores, .reset-all { flex: 1; min-width: 0; width: auto; height: calc(var(--u) * 9); font-size: calc(var(--u) * 2.3); gap: calc(var(--u) * 1); padding: 0 calc(var(--u) * 1.2); border-radius: calc(var(--u) * 2); white-space: normal; text-align: left; line-height: 1.15; }
+      .reset-scores svg, .reset-all svg { width: calc(var(--u) * 3); height: calc(var(--u) * 3); }
+
+      .corner { top: calc(var(--u) * 2); right: calc(var(--u) * 3); }
+      .icon-btn { width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: calc(var(--u) * 1.6); }
+      .lights { height: 30%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Saradhi UAE All India Kabaddi Tournament scoreboard">
+    <div class="lights left" aria-hidden="true"></div>
+    <div class="lights right" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+
+    <!-- Top-right icons -->
+    <div class="corner">
+      <button class="icon-btn" id="fullscreen" aria-label="Fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="settings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="board">
+      <!-- Header -->
+      <header class="brand">
+        <img class="logo" src="saradhi-logo.png" alt="Saradhi UAE logo">
+        <div class="titles">
+          <div class="org gold">SARADHI UAE</div>
+          <div class="presents">PRESENTS</div>
+          <div class="event gold">ALL INDIA KABADDI</div>
+          <div class="ribbon">TOURNAMENT</div>
+        </div>
+      </header>
+
+      <!-- Team A (red) -->
+      <section class="team a" aria-label="Team A">
+        <div class="team-head">
+          <div class="name" id="nameA">Team A</div>
+          <button class="edit" data-edit="A" aria-label="Rename Team A" title="Rename Team A">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="underline"></div>
+        <div class="score" id="scoreA" aria-live="polite">0</div>
+        <div class="score-btns">
+          <button class="btn minus" data-score="A" data-delta="-1" aria-label="Team A minus one point">−1</button>
+          <button class="btn plus" data-score="A" data-delta="1" aria-label="Team A plus one point">+1</button>
+        </div>
+      </section>
+
+      <!-- Round timer -->
+      <section class="timer-card" aria-label="Round timer">
+        <div class="timer-label">ROUND TIMER</div>
+        <div class="dial">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><g id="timerBars"></g></svg>
+          <div class="timer" id="timer" role="timer">30</div>
+        </div>
+        <div class="timer-btns">
+          <button class="btn start" id="startPause">▶ Start</button>
+          <button class="btn reset-timer" id="resetTimer" aria-label="Reset timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 3v8M7.1 6.3a7.5 7.5 0 1 0 9.8 0"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+        <button class="btn die" id="doOrDie" aria-label="Do or Die">
+          <svg viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><path d="M10 0 0 14h6l-2 10 12-15H9.5z"/></svg>
+          Do or Die
+        </button>
+      </section>
+
+      <!-- Team B (blue) -->
+      <section class="team b" aria-label="Team B">
+        <div class="team-head">
+          <div class="name" id="nameB">Team B</div>
+          <button class="edit" data-edit="B" aria-label="Rename Team B" title="Rename Team B">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="underline"></div>
+        <div class="score" id="scoreB" aria-live="polite">0</div>
+        <div class="score-btns">
+          <button class="btn minus" data-score="B" data-delta="-1" aria-label="Team B minus one point">−1</button>
+          <button class="btn plus" data-score="B" data-delta="1" aria-label="Team B plus one point">+1</button>
+        </div>
+      </section>
+
+      <!-- Reset buttons -->
+      <div class="foot">
+        <button class="reset-scores" id="resetScores" aria-label="Reset Scores">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>
+          </svg>
+          <span>Reset Scores</span>
+        </button>
+        <button class="reset-all" id="resetAll" aria-label="Reset Everything">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>
+          </svg>
+          <span>Reset Everything</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sounds -->
+  <audio id="warningSound" src="countdown-beep.mp3" preload="auto"></audio>
+  <audio id="doOrDieSound" src="doordie.mp3" preload="auto"></audio>
+  <audio id="timerEndSound" src="beep-03.mp3" preload="auto"></audio>
+
+  <!-- Rename dialog -->
+  <div class="name-dialog" id="nameDialog">
+    <div class="dialog-box">
+      <h3>Rename team</h3>
+      <input id="teamNameInput" maxlength="28" autocomplete="off" aria-label="Team name">
+      <div class="dialog-actions">
+        <button class="action-btn" id="cancelName">Cancel</button>
+        <button class="action-btn primary" id="saveName">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings dialog -->
+  <div class="name-dialog" id="settingsDialog">
+    <div class="dialog-box">
+      <h3>Scoreboard settings</h3>
+      <div class="settings-help">
+        <label><input type="checkbox" id="soundEnabled" checked> Match sounds</label>
+        <p>
+          Keyboard: A / S — Team A + / −<br>
+          Z / X — Team B + / −<br>
+          Space — Start / Pause<br>
+          R — Reset timer · F — Fullscreen
+        </p>
+      </div>
+      <div class="dialog-actions">
+        <button class="action-btn" id="closeSettings">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const ROUND_SECONDS = 30;
+    const TICKS = 60;
+
+    const state = {
+      scoreA: 0,
+      scoreB: 0,
+      timeLeft: ROUND_SECONDS,
+      running: false,
+      interval: null,
+      editingTeam: null,
+      endTimeout: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    /* ---------- Scores ---------- */
+
+    function renderScores() {
+      ['A', 'B'].forEach(t => {
+        const value = state['score' + t];
+        const digits = String(value).length;
+        $('score' + t).textContent = value;
+        // Shrink the number when it has 3+ digits so it still fits.
+        $('score' + t).style.setProperty('--scale', digits <= 2 ? 1 : Math.max(.3, 2.2 / digits));
+      });
+    }
+
+    function changeScore(team, delta) {
+      state['score' + team] = Math.max(0, state['score' + team] + delta);
+      renderScores();
+    }
+
+    /* ---------- Timer ---------- */
+
+    function renderTimer() {
+      renderTimerBars();
+      $('timer').textContent = state.timeLeft;
+      $('timer').classList.toggle('warning', state.timeLeft <= 10);
+      $('startPause').textContent = state.running ? '❚❚ Pause' : '▶ Start';
+    }
+
+    function tick() {
+      if (state.timeLeft <= 1) {
+        state.timeLeft = 0;
+        renderTimer();
+        stopTimer();
+        stopSounds();
+        safePlay('timerEndSound', true);
+        state.endTimeout = setTimeout(() => {
+          state.timeLeft = ROUND_SECONDS;
+          renderTimer();
+        }, 900);
+        return;
+      }
+      state.timeLeft--;
+      renderTimer();
+      if (state.timeLeft <= 10) safePlay('warningSound', true);
+    }
+
+    function startTimer() {
+      if (state.running) return;
+      clearTimeout(state.endTimeout);
+      if (state.timeLeft === 0) state.timeLeft = ROUND_SECONDS;
+      state.running = true;
+      renderTimer();
+      state.interval = setInterval(tick, 1000);
+    }
+
+    function stopTimer() {
+      stopSounds();
+      clearInterval(state.interval);
+      state.interval = null;
+      state.running = false;
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      state.running ? stopTimer() : startTimer();
+    }
+
+    function resetTimer() {
+      clearTimeout(state.endTimeout);
+      stopTimer();
+      state.timeLeft = ROUND_SECONDS;
+      renderTimer();
+      stopSounds();
+    }
+
+    /* ---------- Sounds ---------- */
+
+    function safePlay(id, restart = false) {
+      if (!$('soundEnabled').checked) return;
+      const a = $(id);
+      try {
+        if (restart) a.currentTime = 0;
+        const p = a.play();
+        if (p) p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function stopSounds() {
+      document.querySelectorAll('audio').forEach(a => {
+        a.pause();
+        a.currentTime = 0;
+      });
+    }
+
+    function doOrDie() {
+      resetTimer();
+      safePlay('doOrDieSound');
+      startTimer();
+    }
+
+    /* ---------- Team names ---------- */
+
+    function openName(team) {
+      state.editingTeam = team;
+      $('teamNameInput').value = $('name' + team).textContent;
+      $('nameDialog').classList.add('open');
+      setTimeout(() => {
+        $('teamNameInput').focus();
+        $('teamNameInput').select();
+      }, 20);
+    }
+
+    function closeName() {
+      $('nameDialog').classList.remove('open');
+      state.editingTeam = null;
+    }
+
+    // Shrink a long team name until it fits on one line.
+    function fitTeamName(team) {
+      const el = $('name' + team);
+      el.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const min = size * 0.4;
+      while (el.scrollWidth > el.clientWidth && size > min) {
+        size -= 1;
+        el.style.fontSize = size + 'px';
+      }
+    }
+
+    function fitTeamNames() {
+      fitTeamName('A');
+      fitTeamName('B');
+    }
+
+    function saveName() {
+      const v = $('teamNameInput').value.trim();
+      if (v && state.editingTeam) {
+        $('name' + state.editingTeam).textContent = v;
+        fitTeamName(state.editingTeam);
+      }
+      closeName();
+    }
+
+    /* ---------- Toast and resets ---------- */
+
+    function toast(msg) {
+      $('toast').textContent = msg;
+      $('toast').classList.add('show');
+      setTimeout(() => $('toast').classList.remove('show'), 1300);
+    }
+
+    function resetScores() {
+      state.scoreA = 0;
+      state.scoreB = 0;
+      renderScores();
+      toast('Scores reset');
+    }
+
+    function resetAll() {
+      resetScores();
+      resetTimer();
+      $('nameA').textContent = 'Team A';
+      $('nameB').textContent = 'Team B';
+      fitTeamNames();
+      toast('Scoreboard reset');
+    }
+
+    /* ---------- Wire up buttons ---------- */
+
+    document.querySelectorAll('[data-score]').forEach(b =>
+      b.addEventListener('click', () => changeScore(b.dataset.score, Number(b.dataset.delta)))
+    );
+    document.querySelectorAll('[data-edit]').forEach(b =>
+      b.addEventListener('click', () => openName(b.dataset.edit))
+    );
+
+    $('startPause').onclick = toggleTimer;
+    $('resetTimer').onclick = resetTimer;
+    $('doOrDie').onclick = doOrDie;
+    $('resetScores').onclick = resetScores;
+    $('resetAll').onclick = resetAll;
+    $('cancelName').onclick = closeName;
+    $('saveName').onclick = saveName;
+
+    $('teamNameInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveName();
+      if (e.key === 'Escape') closeName();
+    });
+
+    $('fullscreen').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    /* ---------- Keyboard shortcuts ---------- */
+
+    document.addEventListener('keydown', e => {
+      if ($('nameDialog').classList.contains('open') || $('settingsDialog').classList.contains('open')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'a') changeScore('A', 1);
+      else if (k === 's') changeScore('A', -1);
+      else if (k === 'z') changeScore('B', 1);
+      else if (k === 'x') changeScore('B', -1);
+      else if (k === 'r') resetTimer();
+      else if (k === 'f') $('fullscreen').click();
+      else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    /* ---------- Settings ---------- */
+
+    $('settings').onclick = () => $('settingsDialog').classList.add('open');
+    $('closeSettings').onclick = () => $('settingsDialog').classList.remove('open');
+    $('soundEnabled').onchange = () => {
+      if (!$('soundEnabled').checked) stopSounds();
+    };
+
+    /* ---------- Timer dial: tick marks on a 270° arc ---------- */
+
+    const timerBars = [];
+    for (let i = 0; i < TICKS; i++) {
+      const angle = (135 + i * 270 / (TICKS - 1)) * Math.PI / 180;
+      const bar = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      bar.setAttribute('x1', 100 + 86 * Math.cos(angle));
+      bar.setAttribute('y1', 100 + 86 * Math.sin(angle));
+      bar.setAttribute('x2', 100 + 95 * Math.cos(angle));
+      bar.setAttribute('y2', 100 + 95 * Math.sin(angle));
+      bar.setAttribute('stroke-width', '2.2');
+      bar.setAttribute('stroke-linecap', 'round');
+      $('timerBars').appendChild(bar);
+      timerBars.push(bar);
+    }
+
+    function renderTimerBars() {
+      const active = Math.round(state.timeLeft / ROUND_SECONDS * TICKS);
+      const color = state.timeLeft <= 10 ? '#e32118' : '#1a6dff';
+      timerBars.forEach((bar, i) => {
+        const on = i < active;
+        bar.setAttribute('stroke', on ? color : '#cfd4dc');
+        bar.setAttribute('opacity', on ? '1' : '0.7');
+      });
+    }
+
+    $('timerEndSound').loop = false;
+    $('timerEndSound').addEventListener('ended', () => {
+      $('timerEndSound').pause();
+      $('timerEndSound').currentTime = 0;
+    });
+
+    /* ---------- Start up ---------- */
+
+    renderScores();
+    renderTimer();
+    fitTeamNames();
+    window.addEventListener('resize', fitTeamNames);
+
+    // Offline support
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+          await navigator.serviceWorker.ready;
+          toast('Ready for offline use');
+        } catch (error) {
+          console.warn('Offline cache could not be prepared', error);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
