@@ -1,5 +1,5 @@
-const CACHE='newmark-scoreboard-offline-v4';
-const ASSETS=['./','./index.html','./saradhi-logo.png','./countdown-beep.mp3','./doordie.mp3','./beep-03.mp3'];
+const CACHE='newmark-scoreboard-offline-v5';
+const ASSETS=['./','./index.html','./saradhi-logo.png','./arena-bg.jpg','./countdown-beep.mp3','./doordie.mp3','./beep-03.mp3'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('newmark-scoreboard-offline-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
